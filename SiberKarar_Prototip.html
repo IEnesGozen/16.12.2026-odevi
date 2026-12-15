@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Siber Karar | Eğitim Prototipi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebf3f4;color:#12283b;font:17px/1.55 system-ui,sans-serif}header{background:#11283a;color:white;padding:25px max(5vw,20px);display:flex;justify-content:space-between;gap:12px;align-items:center}header strong{font-size:24px}header span{color:#a6ddd5}main{max-width:900px;margin:30px auto;padding:0 18px}section{background:#fff;border:1px solid #c6dbdf;border-radius:20px;padding:clamp(20px,5vw,52px);box-shadow:0 12px 40px #16324712}h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:9px 0 20px}h2{font-size:22px}.tag{font-weight:700;color:#00665b}.panel{background:#e7f4f0;border-left:4px solid #138374;padding:13px 18px;margin:16px 0}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}button{font:inherit;font-weight:680;cursor:pointer;border:1px solid #13776b;border-radius:10px;background:#edf8f5;color:#124c46;padding:12px 16px}button.primary{background:#006559;color:white}fieldset{margin:18px 0;border:1px solid #bfd2d5;border-radius:12px;padding:16px}label{display:block;padding:8px 6px}input[type=radio]{margin-right:9px}button:focus-visible,input:focus-visible,h1:focus-visible{outline:3px solid #0d6fee;outline-offset:3px}footer{padding:16px 0;color:#415967;font-size:14px}progress{width:100%;height:12px;accent-color:#00776a}small{color:#3c5764}li{margin-bottom:7px}
+</style>
+<header><strong>Siber Karar</strong><span>Eğitim prototipi</span></header>
+<main><section id="screen"></section><footer>TÜBİTAK 2209-A proje önerisinden uyarlanan ders prototipi · Kurgu içerik · Yerel oturum</footer></main>
+<script>
+const cases = [
+ {topic:'Oltalama', title:'Beklenmedik burs bildirimi', message:'Öğrenci işlerinden geldiği iddia edilen bir ileti, burs durumunu görmek için hemen oturum açmanı istiyor. Bildirimi beklemiyordun.', choices:['İletideki yönlendirmeyi kullan','Resmî öğrenci portalına kendi kayıtlı adresinden gir','Mesajı arkadaşlarına ilet'], correct:1, feedback:'Resmî portala bildiğin adresten ulaşmak, iletinin yönlendirmesine güvenmeden bildirimi doğrulamanı sağlar.', safe:'Portala doğrudan girdin. Orada bursla ilgili işlem görünmüyor.', risky:'İleti doğrulanmadan işlem yapıldı. Burs bildiriminin gerçekliği hâlâ belirsiz.', follow:'Şüpheli iletiyi hangi yolla bildirmelisin?', options:['Kurumun bilinen destek kanalıyla','İletiyi yanıtlayarak','Topluluk grubunda paylaşarak'], answer:0, why:'Bilinen destek kanalı şüpheli içeriği yaymadan inceleme yapılmasına olanak verir.'},
+ {topic:'Parola ve çok faktörlü doğrulama', title:'Beklenmeyen doğrulama isteği', message:'Hesabında oturum açma işlemi yapmadığın sırada telefonuna bir onay bildirimi geliyor.', choices:['Bildirimi onayla','Görmezden gel ve bekle','İsteği reddet ve hesabın güvenlik ekranını aç'], correct:2, feedback:'Beklenmeyen isteği reddetmek ve hesabı resmî kanaldan kontrol etmek erişim riskini azaltır.',safe:'Onay isteğini reddettin. Hesabının güvenlik ekranındasın.',risky:'Hesabın durumu henüz doğrulanmadı. Resmî güvenlik ekranına ulaştığını varsay.',follow:'Güvenlik ekranında tanımadığın bir oturum var. Ne yaparsın?',options:['Bildirimi kapatıp beklerim','Bilinmeyen oturumu sonlandırır ve resmî hesap kurtarma adımlarını izlerim','Doğrulama kodumu destek mesajına yazarım'],answer:1,why:'Bilinmeyen oturumu kapatmak ve resmî kurtarma adımlarını izlemek hesabın denetimini geri almaya yardımcı olur.'},
+ {topic:'Sosyal mühendislik', title:'Aceleci dosya talebi', message:'Kendini kulüp yöneticisi olarak tanıtan biri, üye listesini birkaç dakika içinde kendisine göndermeni istiyor.',choices:['Talebi tanıdığın iletişim kanalından doğrula','Dosyayı hemen gönder','Dosyayı herkese açık bir klasöre koy'],correct:0,feedback:'Talebi bağımsız bir kanaldan doğrulamak ve kişinin yetkisini kontrol etmek kişisel bilgileri korur.',safe:'Gerçek kulüp yöneticisine ulaştın. Talep kendisine ait değil.',risky:'Talep doğrulanmadan işlem yapıldı. Gerçek yöneticiye şimdi ulaştığını varsay.',follow:'Dosya gerçekten paylaşıldıysa ilk müdahalen ne olur?',options:['Görmezden gelirim','Dosyayı bir kez daha yollarım','Varsa paylaşım erişimini kapatır, yetkili kişiye bildiririm'],answer:2,why:'Erişimi sınırlandırmak ve olayı yetkili kişiye bildirmek yayılımı azaltır ve olayın incelenmesini sağlar.'}
+];
+const screen=document.querySelector('#screen');
+let mode, index, branch, records, code;
+function show(markup){screen.innerHTML=markup;screen.querySelector('h1').focus();}
+function home(){show('<div class="tag">Senaryo tabanlı siber güvenlik</div><h1 tabindex="-1">Güvenli kararı sen ver</h1><p>Üç kurgusal olayda ipuçlarını incele, kararını ver ve sonucunu gör.</p><div class="panel"><b>Bireysel</b> modda kendi kararını ver. <b>Takım</b> modunda üç kişi aynı ekranı paylaşır, tartışır ve ortak yanıtı işaretler. Quiz sıralamasında iki örnek takım puanı gösterilir.</div><div class="actions"><button class="primary" onclick="start(\'Bireysel\')">Bireysel başla</button><button onclick="start(\'Takım\')">Takım olarak başla</button></div>');}
+function start(value){mode=value;index=0;branch=0;records=[];code=Math.random().toString(36).slice(2,10);question();}
+function question(){
+ const scenario=cases[index];const second=branch===1;
+ const prompt=second?scenario.follow:'Nasıl hareket edersin?';
+ const context=second?(records.at(-1).puan?scenario.safe:scenario.risky):scenario.message;
+ const choices=second?scenario.options:scenario.choices;
+ show('<div class="tag">'+scenario.topic+' · '+mode+' çalışma</div><h1 tabindex="-1">'+scenario.title+'</h1><small>Senaryo '+(index+1)+' / 3 · '+(second?'Kısa quiz':'İlk karar')+'</small><progress aria-label="Karar ilerlemesi" value="'+(index*2+branch)+'" max="6"></progress><p class="panel">'+context+'</p>'+(mode==='Takım'?'<p>Üç takım üyesi gerekçesini paylaşsın. Ortak yanıtı bir kişi işaretlesin.</p>':'')+'<form><fieldset><legend>'+prompt+'</legend>'+choices.map((choice,i)=>'<label><input type="radio" required name="choice" value="'+i+'">'+choice+'</label>').join('')+'</fieldset><button class="primary">Kararı onayla</button></form>');
+ screen.querySelector('form').addEventListener('submit',event=>{
+   event.preventDefault();const choice=Number(new FormData(event.target).get('choice'));const correct=Number(choice===(second?scenario.answer:scenario.correct));records.push({senaryo:index+1,adim:branch+1,secim:choice+1,puan:correct});
+   show('<div class="tag">'+scenario.topic+' · Geri bildirim</div><h1 tabindex="-1">'+(correct?'Güvenli karar':'Bu kararı yeniden düşün')+'</h1><p class="panel">'+(second?scenario.why:scenario.feedback)+'</p><button class="primary" onclick="advance()">'+(!second?'Sonucu gör ve quizi aç':index<2?'Sonraki senaryo':'Oturum sonucunu gör')+'</button>');
+ });
+}
+function advance(){if(branch===0){branch=1;question();return;}index++;branch=0;if(index<cases.length){question();return;}results();}
+function results(){
+ const score=records.reduce((sum,row)=>sum+row.puan,0);
+ const quiz=records.filter(row=>row.adim===2).reduce((sum,row)=>sum+row.puan,0);
+ const ranks=[['Takımınız',quiz],['Örnek Takım A',2],['Örnek Takım B',1]].sort((a,b)=>b[1]-a[1]);let rank=0,previous=-1;
+ show('<div class="tag">Oturum tamamlandı</div><h1 tabindex="-1">'+score+' / 6 güvenli karar</h1><p>Kısa quiz puanın '+quiz+' / 3. Bu puan eğitim oturumuna aittir.</p>'+(mode==='Takım'?'<h2>Örnek takım sıralaması</h2><ul>'+ranks.map(([name,points],i)=>{if(points!==previous)rank=i+1;previous=points;return '<li>'+rank+'. sıra · '+name+' · '+points+'/3</li>';}).join('')+'</ul>':'')+'<div class="actions"><button class="primary" onclick="exportCsv()">Oturum CSV’sini indir</button><button onclick="home()">Yeni oturum</button></div>');
+}
+function exportCsv(){
+ const csv=['oturum,mod,senaryo,adim,secim,puan',...records.map(row=>[code,mode,row.senaryo,row.adim,row.secim,row.puan].join(','))].join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='siber-karar-oturum.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+home();
+</script></html>
